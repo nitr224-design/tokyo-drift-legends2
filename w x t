@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Froo - Casino Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0c0f 0%, #1a1e24 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(18, 22, 28, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo img {
+            width: 40px;
+            height: 40px;
+        }
+
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #ffd700, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffd700;
+        }
+
+        .discord-btn {
+            background: #5865F2;
+            padding: 0.7rem 1.5rem;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .discord-btn:hover {
+            background: #4752c4;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(88, 101, 242, 0.4);
+        }
+
+        /* Main Layout */
+        .container {
+            display: flex;
+            margin-top: 80px;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: rgba(18, 22, 28, 0.95);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem 1rem;
+            position: fixed;
+            height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+
+        .user-info {
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #ffd700, #ff6b6b);
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .user-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-balance {
+            background: linear-gradient(45deg, #ffd700, #ff6b6b);
+            padding: 0.8rem;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-top: 1rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 1rem;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: linear-gradient(45deg, rgba(255, 215, 0, 0.2), rgba(255, 107, 107, 0.2));
+            border-left: 3px solid #ffd700;
+        }
+
+        .sidebar-menu .icon {
+            font-size: 1.3rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            padding: 2rem;
+            width: calc(100% - 280px);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #ffd700;
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.2);
+        }
+
+        .stat-info h3 {
+            font-size: 1rem;
+            color: #888;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-info .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            opacity: 0.5;
+        }
+
+        /* Games Grid */
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 2rem 0 1.5rem;
+        }
+
+        .section-title h2 {
+            font-size: 1.8rem;
+            background: linear-gradient(45deg, #fff, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            border-color: #ffd700;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.2);
+        }
+
+        .game-image {
+            height: 160px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(255, 215, 0, 0.3));
+        }
+
+        .game-info {
+            padding: 1.5rem;
+        }
+
+        .game-info h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .game-info p {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .game-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ffd700;
+        }
+
+        .play-btn {
+            background: linear-gradient(45deg, #ffd700, #ff6b6b);
+            border: none;
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        /* Discord Widget */
+        .discord-section {
+            margin-top: 2rem;
+        }
+
+        .discord-widget {
+            background: rgba(88, 101, 242, 0.1);
+            border: 2px solid #5865F2;
+            border-radius: 15px;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .discord-info {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .discord-icon {
+            font-size: 4rem;
+        }
+
+        .discord-text h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: #5865F2;
+        }
+
+        .discord-text p {
+            color: #888;
+        }
+
+        .online-count {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #57F287;
+        }
+
+        .join-discord-btn {
+            background: #5865F2;
+            color: white;
+            text-decoration: none;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .join-discord-btn:hover {
+            background: #4752c4;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(88, 101, 242, 0.4);
+        }
+
+        /* Leaderboard */
+        .leaderboard {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 1.5rem;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .leaderboard-item:last-child {
+            border-bottom: none;
+        }
+
+        .rank {
+            font-weight: bold;
+            color: #ffd700;
+            margin-right: 1rem;
+        }
+
+        .player {
+            flex: 1;
+        }
+
+        .score {
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        /* Fake Money Animation */
+        .fake-money {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 1rem;
+            border-radius: 10px;
+            border-left: 3px solid #ffd700;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 999;
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            
+            .discord-widget {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .discord-info {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">
+            <span class="logo-text">🎰 FROO CASINO</span>
+        </div>
+        <div class="nav-links">
+            <a href="#" class="active">Accueil</a>
+            <a href="#">Jeux</a>
+            <a href="#">Classement</a>
+            <a href="#">Bonus</a>
+            <a href="https://discord.gg/RCXdmvZ6tQ" target="_blank" class="discord-btn">
+                <span>🔊</span>
+                <span>Rejoindre Discord</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="user-info">
+                <div class="user-avatar">F</div>
+                <div class="user-name">FrooPlayer</div>
+                <div class="user-balance">
+                    💰 1,000,000 F$
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="#" class="active"><span class="icon">🏠</span> Tableau de bord</a></li>
+                <li><a href="#"><span class="icon">🎮</span> Mes jeux</a></li>
+                <li><a href="#"><span class="icon">🎁</span> Bonus quotidien</a></li>
+                <li><a href="#"><span class="icon">👥</span> Parrainage</a></li>
+                <li><a href="#"><span class="icon">🏆</span> Tournois</a></li>
+                <li><a href="#"><span class="icon">💎</span> Boutique</a></li>
+                <li><a href="#"><span class="icon">⚙️</span> Paramètres</a></li>
+                <li><a href="https://discord.gg/RCXdmvZ6tQ" target="_blank"><span class="icon">💬</span> Support Discord</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Solde F$</h3>
+                        <div class="value">1.2M</div>
+                    </div>
+                    <div class="stat-icon">💰</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Gains aujourd'hui</h3>
+                        <div class="value">50K</div>
+                    </div>
+                    <div class="stat-icon">📈</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Joueurs en ligne</h3>
+                        <div class="value">1,234</div>
+                    </div>
+                    <div class="stat-icon">👥</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Jackpot</h3>
+                        <div class="value">10M</div>
+                    </div>
+                    <div class="stat-icon">🎰</div>
+                </div>
+            </div>
+
+            <!-- Discord Widget -->
+            <div class="discord-section">
+                <div class="discord-widget">
+                    <div class="discord-info">
+                        <div class="discord-icon">💬</div>
+                        <div class="discord-text">
+                            <h3>Rejoins notre communauté !</h3>
+                            <p>Plus de 10,000 membres sur Discord</p>
+                            <div class="online-count">
+                                <span>●</span>
+                                <span>1,234 en ligne</span>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="https://discord.gg/RCXdmvZ6tQ" target="_blank" class="join-discord-btn">
+                        <span>🔊</span>
+                        <span>Rejoindre Discord</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Games Section -->
+            <div class="section-title">
+                <h2>🎮 Jeux populaires</h2>
+                <span>Voir tout →</span>
+            </div>
+
+            <div class="games-grid">
+                <div class="game-card">
+                    <div class="game-image">🎰</div>
+                    <div class="game-info">
+                        <h3>Mega Slot</h3>
+                        <p>Multipliez vos gains jusqu'à x1000</p>
+                        <div class="game-meta">
+                            <span>💰 Mise: 100 F$</span>
+                            <button class="play-btn">Jouer</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-image">🃏</div>
+                    <div class="game-info">
+                        <h3>Blackjack</h3>
+                        <p>Battez le croupier</p>
+                        <div class="game-meta">
+                            <span>💰 Mise: 500 F$</span>
+                            <button class="play-btn">Jouer</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-image">🎲</div>
+                    <div class="game-info">
+                        <h3>Dice Duels</h3>
+                        <p>Double ou rien</p>
+                        <div class="game-meta">
+                            <span>💰 Mise: 200 F$</span>
+                            <button class="play-btn">Jouer</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-image">💰</div>
+                    <div class="game-info">
+                        <h3>Roulette</h3>
+                        <p>Parier sur le bon numéro</p>
+                        <div class="game-meta">
+                            <span>💰 Mise: 50 F$</span>
+                            <button class="play-btn">Jouer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leaderboard -->
+            <div class="section-title">
+                <h2>🏆 Top gagnants du jour</h2>
+            </div>
+
+            <div class="leaderboard">
+                <div class="leaderboard-item">
+                    <span class="rank">1</span>
+                    <span class="player">👑 MegaWinner</span>
+                    <span class="score">+ 1,000,000 F$</span>
+                </div>
+                <div class="leaderboard-item">
+                    <span class="rank">2</span>
+                    <span class="player">⭐ LuckyStar</span>
+                    <span class="score">+ 750,000 F$</span>
+                </div>
+                <div class="leaderboard-item">
+                    <span class="rank">3</span>
+                    <span class="player">💫 JackpotKing</span>
+                    <span class="score">+ 500,000 F$</span>
+                </div>
+                <div class="leaderboard-item">
+                    <span class="rank">4</span>
+                    <span class="player">🎯 ProGamer</span>
+                    <span class="score">+ 250,000 F$</span>
+                </div>
+                <div class="leaderboard-item">
+                    <span class="rank">5</span>
+                    <span class="player">🌟 NewWinner</span>
+                    <span class="score">+ 100,000 F$</span>
+                </div>
+            </div>
+
+            <!-- Fake Money Notification -->
+            <div class="fake-money">
+                🎉 Félicitations ! Tu as gagné 10,000 F$ (argent fictif)
+            </div>
+        </main>
+    </div>
+</body>
+</html>
